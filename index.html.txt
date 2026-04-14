@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gul Nazorat</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f0f2f5; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h2 { color: #2e7d32; text-align: center; }
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        .days-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0; }
+        .day-item { font-size: 14px; background: #e8f5e9; padding: 8px; border-radius: 5px; text-align: center; cursor: pointer; border: 1px solid #c8e6c9; }
+        .day-item.selected { background: #4caf50; color: white; }
+        .save-btn { background: #4caf50; color: white; border: none; width: 100%; padding: 15px; border-radius: 10px; font-size: 16px; font-weight: bold; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>🌸 Yangi Gul Qo'shish</h2>
+        <input type="text" id="flower_name" placeholder="Gul nomi (masalan: Atirgul)">
+        <input type="text" id="responsible" placeholder="Mas'ul shaxs (F.I.SH)">
+        
+        <p>💧 Sug'orish kunlarini tanlang:</p>
+        <div class="days-grid" id="days">
+            <div class="day-item" onclick="toggleDay(this)">Dushanba</div>
+            <div class="day-item" onclick="toggleDay(this)">Seshanba</div>
+            <div class="day-item" onclick="toggleDay(this)">Chorshanba</div>
+            <div class="day-item" onclick="toggleDay(this)">Payshanba</div>
+            <div class="day-item" onclick="toggleDay(this)">Juma</div>
+            <div class="day-item" onclick="toggleDay(this)">Shanba</div>
+            <div class="day-item" onclick="toggleDay(this)">Yakshanba</div>
+        </div>
+
+        <button class="btn save-btn" onclick="sendToBot()">💾 Saqlash va QR Kod olish</button>
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+
+        function toggleDay(el) {
+            el.classList.toggle('selected');
+        }
+
+        function sendToBot() {
+            let name = document.getElementById('flower_name').value;
+            let resp = document.getElementById('responsible').value;
+            let selectedDays = Array.from(document.querySelectorAll('.day-item.selected')).map(el => el.innerText);
+
+            if(!name || !resp) { alert("Barcha maydonlarni to'ldiring!"); return; }
+
+            let data = {
+                action: "add_flower_full",
+                name: name,
+                responsible: resp,
+                days: selectedDays.join(', ')
+            };
+
+            tg.sendData(JSON.stringify(data)); // Botga JSON formatida yuboramiz
+            tg.close();
+        }
+    </script>
+</body>
+</html>
